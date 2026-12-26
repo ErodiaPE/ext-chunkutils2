@@ -24,6 +24,29 @@ foreach($values as $v){
 	}catch(\InvalidArgumentException $e){
 		echo $e->getMessage() . "\n";
 	}
+
+	try{
+		$palette = new \pocketmine\world\format\PalettedBlockArray(0);
+		$palette->set(0, 0, 0, $v);
+		var_dump("bad");
+	}catch(\InvalidArgumentException $e){
+		echo $e->getMessage() . "\n";
+	}
+
+	try{
+		$palette = new \pocketmine\world\format\PalettedBlockArray(0);
+		$palette->replaceAll(0, $v);
+		var_dump("bad");
+	}catch(\InvalidArgumentException $e){
+		echo $e->getMessage() . "\n";
+	}
+}
+
+try{
+	\pocketmine\world\format\PalettedBlockArray::fromData(0, "", ["not-an-int"]);
+	var_dump("bad");
+}catch(\InvalidArgumentException $e){
+	echo $e->getMessage() . "\n";
 }
 
 var_dump("ok");
@@ -31,10 +54,19 @@ var_dump("ok");
 --EXPECT--
 value -9223372036854775808 is too large to be used as a palette entry
 value -9223372036854775808 is too large to be used as a palette entry
+value -9223372036854775808 is too large to be used as a palette entry
+value -9223372036854775808 is too large to be used as a palette entry
+value -1 is too large to be used as a palette entry
+value -1 is too large to be used as a palette entry
 value -1 is too large to be used as a palette entry
 value -1 is too large to be used as a palette entry
 value 9223372036854775807 is too large to be used as a palette entry
 value 9223372036854775807 is too large to be used as a palette entry
+value 9223372036854775807 is too large to be used as a palette entry
+value 9223372036854775807 is too large to be used as a palette entry
 value 4294967296 is too large to be used as a palette entry
 value 4294967296 is too large to be used as a palette entry
+value 4294967296 is too large to be used as a palette entry
+value 4294967296 is too large to be used as a palette entry
+Palette entries must be integers
 string(2) "ok"
