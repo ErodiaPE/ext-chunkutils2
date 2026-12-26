@@ -153,7 +153,7 @@ private:
 
 		Word expected = 0;
 		for (unsigned int shift = 0; shift < BLOCKS_PER_WORD * BITS_PER_BLOCK_INT; shift += BITS_PER_BLOCK_INT) {
-			expected |= ((nextPaletteIndex - 1) << shift);
+			expected |= (static_cast<Word>(nextPaletteIndex - 1) << shift);
 		}
 
 		//Fast path - use carry-out vectors to detect invalid offsets

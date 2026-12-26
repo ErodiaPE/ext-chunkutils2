@@ -48,6 +48,11 @@ static bool paletted_block_array_from_data(zval *return_value, zend_long bitsPer
 		zend_hash_move_forward_ex(paletteHt, &pos)
 		) {
 
+		ZVAL_DEREF(current);
+		if (Z_TYPE_P(current) != IS_LONG) {
+			zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Palette entries must be integers");
+			return false;
+		}
 		if (!checkPaletteEntrySize(Z_LVAL_P(current))) {
 			return false;
 		}
@@ -284,6 +289,10 @@ PALETTED_BLOCK_ARRAY_METHOD(set) {
 		Z_PARAM_LONG(val)
 	ZEND_PARSE_PARAMETERS_END();
 
+	if (!checkPaletteEntrySize(val)) {
+		return;
+	}
+
 	paletted_block_array_obj *intern = fetch_from_zend_object<paletted_block_array_obj>(Z_OBJ_P(getThis()));
 	intern->container.set(x, y, z, val);
 }
@@ -295,6 +304,10 @@ PALETTED_BLOCK_ARRAY_METHOD(replaceAll) {
 		Z_PARAM_LONG(oldVal)
 		Z_PARAM_LONG(newVal)
 	ZEND_PARSE_PARAMETERS_END();
+
+	if (!checkPaletteEntrySize(oldVal) || !checkPaletteEntrySize(newVal)) {
+		return;
+	}
 
 	paletted_block_array_obj *intern = fetch_from_zend_object<paletted_block_array_obj>(Z_OBJ_P(getThis()));
 	intern->container.replaceAll(oldVal, newVal);

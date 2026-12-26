@@ -82,6 +82,7 @@ LIGHT_ARRAY_METHOD(__construct) {
 
 	if (ZSTR_LEN(payload) != LightArray::DATA_SIZE) {
 		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Payload size must be %zu bytes, but got %zu bytes", LightArray::DATA_SIZE, ZSTR_LEN(payload));
+		return;
 	}
 
 	static_assert(sizeof(ZSTR_VAL(payload)[0]) == sizeof(uint8_t), "this assert is probably useless, but it doesn't hurt to be sure");
@@ -100,8 +101,9 @@ LIGHT_ARRAY_METHOD(fill) {
 		Z_PARAM_LONG(level)
 	ZEND_PARSE_PARAMETERS_END();
 
-	if (level > LightLevel::MAX) {
-		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Light level must be max %u", LightLevel::MAX);
+	if (level < 0 || level > LightLevel::MAX) {
+		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Light level must be between 0 and %u", LightLevel::MAX);
+		return;
 	}
 
 	object_init_ex(return_value, light_array_entry);
@@ -133,6 +135,11 @@ LIGHT_ARRAY_METHOD(set) {
 		Z_PARAM_LONG(level)
 	ZEND_PARSE_PARAMETERS_END();
 
+	if (level < 0 || level > LightLevel::MAX) {
+		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Light level must be between 0 and %u", LightLevel::MAX);
+		return;
+	}
+
 	auto object = fetch_from_zend_object<light_array_obj>(Z_OBJ_P(getThis()));
 	object->lightArray.set(x & 0xf, y & 0xf, z & 0xf, static_cast<uint8_t>(level));
 }
@@ -160,8 +167,9 @@ LIGHT_ARRAY_METHOD(isUniform) {
 		Z_PARAM_LONG(value)
 	ZEND_PARSE_PARAMETERS_END();
 
-	if (value > LightLevel::MAX) {
-		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Light level must be max %u", LightLevel::MAX);
+	if (value < 0 || value > LightLevel::MAX) {
+		zend_throw_exception_ex(spl_ce_InvalidArgumentException, 0, "Light level must be between 0 and %u", LightLevel::MAX);
+		return;
 	}
 
 	auto object = fetch_from_zend_object<light_array_obj>(Z_OBJ_P(getThis()));
